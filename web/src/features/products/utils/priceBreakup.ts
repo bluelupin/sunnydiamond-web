@@ -26,7 +26,7 @@ export function buildPriceBreakup(
   const preciseMakingCharges = components.makingCharge + components.baseMakingCharge;
   let metal = roundRupee(components.metalPrice);
   let stone = roundRupee(components.diamondPrice) + roundRupee(components.gemstonePrice);
-  let makingCharges = roundRupee(components.makingCharge);
+  let makingCharges = roundRupee(components.makingCharge) + roundRupee(components.baseMakingCharge);
   const subtotalBeforeTax = metal + stone + makingCharges;
   const gst = roundRupee(subtotalBeforeTax * (components.gstRate / 100));
 
