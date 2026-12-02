@@ -16,8 +16,8 @@ import { getProductDisplayPage } from "@/services/product-display/product-displa
 import { getSizeGuideForProduct } from "@/services/size-guide/size-guide.service";
 import { isMagentoStockAlertEnabled } from "@/services/magento/config";
 
-/** Matches MAGENTO_CATALOG_REVALIDATE_SECONDS default (segment config must be a literal). */
-export const revalidate = 3600;
+/** Product options can change after imports; keep page data fresh between revalidation calls. */
+export const revalidate = 60;
 
 type PageParams = {
   urlKey: string;

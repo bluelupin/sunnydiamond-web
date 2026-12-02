@@ -39,6 +39,7 @@ async function loadMagentoProductDetailCore(
       variables: { urlKey: normalizedUrlKey },
       preferGet: true,
       signal,
+      revalidateSeconds: 60,
     });
 
     const item = data.products?.items?.[0];
