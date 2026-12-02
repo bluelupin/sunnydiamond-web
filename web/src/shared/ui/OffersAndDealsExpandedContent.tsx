@@ -274,14 +274,14 @@ const OffersAndDealsExpandedContent = ({
   const hasAppliedGiftCard = Boolean(appliedGiftCardCode);
 
   const body = (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="h-px w-full shrink-0 bg-neutral300" aria-hidden />
 
-      <div className="flex flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
         <p className="font-gill text-base font-normal leading-110 text-darkblack">Payment Offers</p>
         {offersLoading ? <p className="font-gill text-sm text-gray600">Loading offers...</p> : offers.length ? (
           <>
-            <div className="horizontalScroll flex items-start gap-2 overflow-auto">
+            <div className="horizontalScroll flex w-full min-w-0 max-w-full items-start gap-2 overflow-x-auto pb-2">
               {offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}
             </div>
           </>
