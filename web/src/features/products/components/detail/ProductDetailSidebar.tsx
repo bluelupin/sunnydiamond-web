@@ -520,13 +520,6 @@ const ProductDetailSidebar = ({
             )}
           >
             <span>₹{formatJewelleryPrice(sizePricing.price)}</span>
-            {!isMobileSticky &&
-              sizePricing.originalPrice != null &&
-              sizePricing.originalPrice > sizePricing.price ? (
-              <span className="text-gray600 line-through">
-                ₹{formatJewelleryPrice(sizePricing.originalPrice)}
-              </span>
-            ) : null}
           </div>
           {sizePricing.breakup ? (
             <DetailTextLink onClick={() => setIsPriceBreakupOpen(true)} className="shrink-0 uppercase">

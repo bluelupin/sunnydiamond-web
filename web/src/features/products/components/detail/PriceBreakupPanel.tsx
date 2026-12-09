@@ -34,21 +34,13 @@ type PriceBreakupPanelProps = {
 type PriceBreakupRowProps = {
   label: string;
   value: string;
-  discount?: boolean;
 };
 
-const PriceBreakupRow = ({ label, value, discount }: PriceBreakupRowProps) => (
+const PriceBreakupRow = ({ label, value }: PriceBreakupRowProps) => (
   <div className="flex items-center justify-between gap-4">
     <span className="font-gill text-base font-light leading-110 text-darkblack">{label}</span>
     <span className="font-gill text-base font-normal leading-110 text-darkblack">
-      {discount ? (
-        <span className="inline-flex items-center gap-0.5">
-          <span className="text-sm">-</span>
-          <span>{value}</span>
-        </span>
-      ) : (
-        value
-      )}
+      {value}
     </span>
   </div>
 );
@@ -139,13 +131,6 @@ const PriceBreakupPanel = ({
                 label={formatPriceBreakupGstLabel(breakup.gstRate)}
                 value={formatAmount(breakup.gst)}
               />
-              {breakup.discount > 0 ? (
-                <PriceBreakupRow
-                  label="Discount"
-                  value={formatAmount(breakup.discount)}
-                  discount
-                />
-              ) : null}
             </div>
           </div>
         </div>
