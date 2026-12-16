@@ -27,7 +27,7 @@ import {
   validateCreateAccountForm,
   validateLoginIdentifier,
 } from "../utils/authValidation";
-import { getLoginHrefForReturn, getPostSignupReturnUrl, sanitizeReturnUrl } from "../utils/authNavigation";
+import { getPostSignupReturnUrl, sanitizeReturnUrl } from "../utils/authNavigation";
 import { setAuthLoginIdentifierKind } from "../utils/authLoginIdentifier";
 import type { AuthCreateAccountResume } from "../context/LoginModalContext";
 import { isRegistrationSessionExpiredError } from "@/services/auth/authErrorMessages";
@@ -759,12 +759,6 @@ export function useAuthFlow({
   const handleAppleContinue = useCallback(async () => {
     if (isSubmitting) return;
 
-    if (surface === "modal") {
-      onAbort();
-      window.location.assign(getLoginHrefForReturn(returnUrl, { provider: "apple" }));
-      return;
-    }
-
     setIsSubmitting(true);
     const result = await signInWithApple();
 
@@ -776,7 +770,7 @@ export function useAuthFlow({
 
     setAuthLoginIdentifierKind("email");
     await completeAuth(result.customerCreated ? getPostSignupReturnUrl(returnUrl) : returnUrl);
-  }, [completeAuth, isSubmitting, onAbort, returnUrl, surface]);
+  }, [completeAuth, isSubmitting, returnUrl]);
 
   const contentProps: AuthFlowContentProps = {
     step,
