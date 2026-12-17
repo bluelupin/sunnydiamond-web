@@ -11,6 +11,7 @@ import {
 import {
   AttributeSeparator,
   DetailDarkButton,
+  DetailDarkLink,
   DetailTextLink,
 } from "@/features/products/components/detail/shared";
 import RingSizeChartPanel from "@/features/products/components/detail/RingSizeChartPanel";
@@ -44,6 +45,7 @@ import { RightPanelCloseButton } from "@/shared/ui/RightPanelCloseButton";
 import { RIGHT_PANEL_ASIDE_MD_CLASS } from "@/shared/ui/rightPanel";
 import { cn } from "@/shared/utils/cn";
 import { productNameDisplayClassName } from "@/shared/utils/productNameDisplay";
+import { isAboveOnlineOrderLimit } from "@/features/checkout/constants/onlineOrderLimit";
 
 type WishlistAddToBagPanelProps = {
   open: boolean;
@@ -180,7 +182,7 @@ const WishlistAddToBagPanel = ({
       : null;
 
   const handleAddToBag = () => {
-    if (!detailProduct) {
+    if (!detailProduct || isAboveOnlineOrderLimit(displayPrice)) {
       return;
     }
 
@@ -398,13 +400,19 @@ const WishlistAddToBagPanel = ({
                 ) : null}
               </div>
 
-              <DetailDarkButton
-                className="uppercase disabled:cursor-not-allowed disabled:border-neutral300 disabled:bg-neutral300 disabled:text-white disabled:opacity-100"
-                onClick={handleAddToBag}
-                disabled={!isDetailReady}
-              >
-                {wishlistPageContent.addToBagLabel}
-              </DetailDarkButton>
+              {isAboveOnlineOrderLimit(displayPrice) ? (
+                <DetailDarkLink href={productHref} className="uppercase">
+                  Enquire / Book an Appointment
+                </DetailDarkLink>
+              ) : (
+                <DetailDarkButton
+                  className="uppercase disabled:cursor-not-allowed disabled:border-neutral300 disabled:bg-neutral300 disabled:text-white disabled:opacity-100"
+                  onClick={handleAddToBag}
+                  disabled={!isDetailReady}
+                >
+                  {wishlistPageContent.addToBagLabel}
+                </DetailDarkButton>
+              )}
             </div>
           </PanelFooter>
         </div>

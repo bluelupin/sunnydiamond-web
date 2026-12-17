@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { cn } from "@/shared/utils/cn";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useAuth } from "@/features/auth/context/AuthContext";
@@ -84,6 +85,7 @@ import {
 import { isCustomerEmailAvailable } from "@/services/magento/customer/customerEmailAvailability.service";
 import { useLoginModal } from "@/features/auth/context/LoginModalContext";
 import { useAuthFeatures } from "@/features/auth/context/AuthFeaturesContext";
+import { isAboveOnlineOrderLimit, ONLINE_ORDER_LIMIT_MESSAGE } from "../constants/onlineOrderLimit";
 
 /** The form a guest filled before the create-account step reloads the page. */
 const CHECKOUT_FORM_RESUME_KEY = "sunny-checkout-form-resume";
@@ -123,6 +125,7 @@ const CheckoutPage = () => {
   // A gift card covering the whole order: Magento's grand total is 0 and the order is
   // placed with its `free` method whatever option is selected (resolveMagentoPaymentCode).
   const noPaymentNeeded = items.length > 0 && totalPrice === 0;
+  const overOnlineLimit = isAboveOnlineOrderLimit(totalPrice);
   const { refresh: refreshAuth } = useAuth();
   const { toast } = useToast();
   const {
@@ -723,7 +726,7 @@ const CheckoutPage = () => {
   };
 
   const handleContinueToPayment = () => {
-    if (checkoutLockedRef.current) return;
+    if (checkoutLockedRef.current || overOnlineLimit) return;
 
     formValidation.validateSubmit(() => {
       // A first address typed here becomes the customer's saved address.
@@ -814,7 +817,7 @@ const CheckoutPage = () => {
   };
 
   const placeOrder = () => {
-    if (checkoutLockedRef.current || paymentInFlightRef.current) return;
+    if (checkoutLockedRef.current || paymentInFlightRef.current || overOnlineLimit) return;
 
     // Nothing to validate when no payment is taken (the options are hidden).
     const validatePayment = noPaymentNeeded
@@ -850,6 +853,10 @@ const CheckoutPage = () => {
             lineMetadata,
           );
           applyMagentoCartState(cartWithShipping);
+          if (isAboveOnlineOrderLimit(cartWithShipping.totals.grandTotal)) {
+            showCheckoutStatusToast(ONLINE_ORDER_LIMIT_MESSAGE);
+            return;
+          }
 
           // Re-sync the full gifting state onto the Magento cart so the order
           // carries it even when a mark was never saved through the panel.
@@ -1029,7 +1036,7 @@ const CheckoutPage = () => {
       : formValidation.isValid && guestContactVerificationComplete;
 
   const ctaDisabled =
-    submitting || isSavingAddresses || isUpdating || !ctaStepReady;
+    submitting || isSavingAddresses || isUpdating || overOnlineLimit || !ctaStepReady;
   const handleSidebarCta = step === "payment" ? placeOrder : handleContinueToPayment;
 
   const handleFormChange = (field: keyof CheckoutFormData, value: string | boolean) => {
@@ -1149,6 +1156,19 @@ const CheckoutPage = () => {
         <h1 className="mb-6 font-larken text-32 font-light leading-110 text-darkblack lg:text-5xl md:text-4xl">
           Complete Checkout
         </h1>
+
+        {overOnlineLimit && !shouldShowSuccess ? (
+          <div role="status" className="mb-6 border border-neutral300 bg-white p-5 md:p-6">
+            <p className="font-larken text-xl text-darkblack">Let us help you in person</p>
+            <p className="mt-2 font-gill text-base text-darkblack">
+              Online checkout is available for orders up to ₹5,00,000. Your pieces remain in your bag;
+              enquire or book an appointment at a showroom near you.
+            </p>
+            <Link href="/store-locator?enquiry=cart" className="mt-4 inline-block font-gill text-sm uppercase text-darkblack underline underline-offset-4">
+              Enquire / Book an Appointment
+            </Link>
+          </div>
+        ) : null}
 
         <div
           className={cn(cartCheckoutAsideLayout.gridClassName)}

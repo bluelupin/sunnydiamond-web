@@ -111,6 +111,8 @@ type BookStoreVisitPanelProps = {
   productName?: string;
   productId?: string;
   submissionProduct?: Product;
+  /** Optional product or cart interest to include in the showroom request. */
+  initialRequestDetails?: string;
   /** Opens straight on the booking form for this store (must be in `initialStores`). */
   initialStoreId?: string;
   /** Store locator State 4: showrooms within the radius of a PIN with no text match. */
@@ -143,6 +145,7 @@ const BookStoreVisitPanel = ({
   productName,
   productId,
   submissionProduct,
+  initialRequestDetails,
   initialStoreId,
   nearbyStores,
 }: BookStoreVisitPanelProps) => {
@@ -195,7 +198,8 @@ const BookStoreVisitPanel = ({
   const [date, setDate] = useState("");
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [purpose, setPurpose] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState<string | undefined>();
+  const requestDetails = note ?? initialRequestDetails ?? "";
   const [hasAppliedProfilePrefill, setHasAppliedProfilePrefill] = useState(false);
   const { show: showStatusToast, node: statusToast } = useAppStatusToastController(
     wishlistMovedToastDurationMs,
@@ -536,7 +540,7 @@ const BookStoreVisitPanel = ({
     setDate("");
     setSelectedSlot(null);
     setPurpose("");
-    setNote("");
+    setNote(undefined);
     setIsSubmitting(false);
     setHasAppliedProfilePrefill(false);
     setSelectedStoreId((current) =>
@@ -622,7 +626,7 @@ const BookStoreVisitPanel = ({
         customerPhone: `${countryCode} ${phone}`.trim(),
         customerEmail: email.trim() || undefined,
         ...(customer?.id != null ? { magentoCustomerId: customer.id } : {}),
-        requestDetails: note.trim() || undefined,
+        requestDetails: requestDetails.trim() || undefined,
         purposeOfVisit: purpose.trim() || undefined,
         requestedDate: date || undefined,
         selectedTimeSlot: selectedSlot ?? undefined,
@@ -689,7 +693,7 @@ const BookStoreVisitPanel = ({
         date={date}
         selectedSlot={selectedSlot}
         purpose={purpose}
-        note={note}
+        note={requestDetails}
         timeSlots={timeSlots}
         purposeOptions={purposeOptions}
         formTitle={formTitle}

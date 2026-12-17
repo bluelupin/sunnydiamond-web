@@ -15,6 +15,7 @@ import {
   resolveProductCatalogImage,
 } from "@/features/products/utils/productImagePlaceholder";
 import { productNameDisplayClassName } from "@/shared/utils/productNameDisplay";
+import { isAboveOnlineOrderLimit } from "@/features/checkout/constants/onlineOrderLimit";
 
 type WishlistCardLayout = "default" | "profile";
 
@@ -101,8 +102,13 @@ const WishlistCard = ({
             onPointerEnter={() => prefetchWishlistProductDetail(product.urlKey)}
             onFocus={() => prefetchWishlistProductDetail(product.urlKey)}
           >
-            <DetailTextLink onClick={onAddToBag} className="text-sm uppercase md:text-base">
-              {wishlistPageContent.addToBagLabel}
+            <DetailTextLink
+              {...(isAboveOnlineOrderLimit(product.price)
+                ? { href: getWishlistProductHref(product) }
+                : { onClick: onAddToBag })}
+              className="text-sm uppercase md:text-base"
+            >
+              {isAboveOnlineOrderLimit(product.price) ? "Enquire / Book an Appointment" : wishlistPageContent.addToBagLabel}
             </DetailTextLink>
           </span>
           <span className="max-md:hidden">

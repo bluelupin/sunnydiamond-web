@@ -91,6 +91,7 @@ import { MagentoGraphqlError } from "../magento.errors";
 import { isGuestCartUnavailableError } from "./guestCartAvailability";
 import { MAGENTO_CUSTOMER_CART_QUERY } from "@/services/customer/customer.gql";
 import { DEFAULT_CART_SHIPPING_ESTIMATE_ADDRESS } from "./cartShippingEstimate";
+import { isAboveOnlineOrderLimit, ONLINE_ORDER_LIMIT_MESSAGE } from "@/features/checkout/constants/onlineOrderLimit";
 
 export type GuestCartState = {
   cart: MagentoCart;
@@ -1061,6 +1062,9 @@ export async function completeGuestCheckout(
 ): Promise<GuestCheckoutResult> {
   const cartState = await fetchCartForSession(cartId, lineMetadata, isAuthenticated, signal);
   assertCartItemsAvailable(cartState.cart);
+  if (isAboveOnlineOrderLimit(cartState.totals.grandTotal)) {
+    throw new Error(ONLINE_ORDER_LIMIT_MESSAGE);
+  }
   const paymentCode = resolveMagentoPaymentCode(
     paymentMethod,
     cartState.totals.paymentMethods,
@@ -1094,6 +1098,9 @@ export async function completeGuestCheckout(
   await syncGuestCartLineOptions(cartId, lineMetadata, signal, isAuthenticated);
   const paymentState = await setGuestPaymentMethod(cartId, paymentCode, lineMetadata, signal);
   assertCartItemsAvailable(paymentState.cart);
+  if (isAboveOnlineOrderLimit(paymentState.totals.grandTotal)) {
+    throw new Error(ONLINE_ORDER_LIMIT_MESSAGE);
+  }
   let order: PlacedGuestOrder;
   try {
     order = await placeGuestOrder(cartId, signal);

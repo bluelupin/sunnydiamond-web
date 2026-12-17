@@ -61,12 +61,15 @@ import {
   type HereForYouPanelAction,
 } from "@/features/products/utils/hereForYouCardActions";
 import type { NormalizedProductDisplayCardButton } from "@/services/product-display/product-display-page.types";
+import { isAboveOnlineOrderLimit } from "@/features/checkout/constants/onlineOrderLimit";
+import { STORE_VISIT_FORM_TAG } from "@/services/forms/product-form.service";
 
 const MetalEngravingPanel = dynamic(() => import("./MetalEngravingPanel"), { ssr: false });
 const RingSizeChartPanel = dynamic(() => import("./RingSizeChartPanel"), { ssr: false });
 const DeliveryStoreJourneyPanel = dynamic(() => import("./DeliveryStoreJourneyPanel"), {
   ssr: false,
 });
+const BookStoreVisitPanel = dynamic(() => import("./BookStoreVisitPanel"), { ssr: false });
 const ScheduleVideoCallPanel = dynamic(() => import("./ScheduleVideoCallPanel"), { ssr: false });
 const TryAtHomePanel = dynamic(() => import("./TryAtHomePanel"), { ssr: false });
 const PersonaliseProductPanel = dynamic(() => import("./PersonaliseProductPanel"), { ssr: false });
@@ -198,6 +201,7 @@ const ProductDetailSidebar = ({
   const [isPersonaliseOpen, setIsPersonaliseOpen] = useState(false);
   const [isPriceBreakupOpen, setIsPriceBreakupOpen] = useState(false);
   const [isAddingToBag, setIsAddingToBag] = useState(false);
+  const [isHighValueVisitOpen, setIsHighValueVisitOpen] = useState(false);
   const pathname = usePathname() ?? "/";
   const { status } = useAuth();
   const { openLoginModal } = useLoginModal();
@@ -216,6 +220,7 @@ const ProductDetailSidebar = ({
   const sizePricing = selectedSize?.variant
     ? getProductDetailPricing(sizeDisplayProduct)
     : pricing;
+  const isHighValueProduct = isAboveOnlineOrderLimit(sizePricing.price);
   const sizeContent = selectedSize?.variant
     ? getProductDetailContent(sizeDisplayProduct)
     : content;
@@ -531,6 +536,14 @@ const ProductDetailSidebar = ({
         <div className="flex w-full gap-2">
           {showNotifyWhenAvailable ? (
             <NotifyWhenAvailableButton key={stockAlertSku} sku={stockAlertSku} />
+          ) : isHighValueProduct ? (
+            <DetailDarkButton
+              className="h-14 min-h-14 flex-1 px-7 uppercase"
+              onClick={() => setIsHighValueVisitOpen(true)}
+              disabled={soldOutLimitedEdition}
+            >
+              {soldOutLimitedEdition ? "Out of Stock" : "Enquire / Book an Appointment"}
+            </DetailDarkButton>
           ) : (
             <DetailDarkButton
               className="h-14 min-h-14 flex-1 px-7 uppercase disabled:cursor-not-allowed disabled:opacity-50"
@@ -962,6 +975,17 @@ const ProductDetailSidebar = ({
           onClose={() => setIsDeliveryStoreOpen(false)}
           store={deliveryStore}
           product={sizeDisplayProduct}
+        />
+      ) : null}
+
+      {isHighValueVisitOpen ? (
+        <BookStoreVisitPanel
+          open
+          onClose={() => setIsHighValueVisitOpen(false)}
+          submissionFormTag={STORE_VISIT_FORM_TAG}
+          productName={sizeDisplayProduct.name}
+          productId={sizeDisplayProduct.id}
+          submissionProduct={sizeDisplayProduct}
         />
       ) : null}
 

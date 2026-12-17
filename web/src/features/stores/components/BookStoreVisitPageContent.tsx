@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCart } from "@/features/cart/context/CartContext";
 import StoreLocatorBookStoreVisitPanelLazy from "./StoreLocatorBookStoreVisitPanelLazy";
 import StoreLocatorSearchSection from "./StoreLocatorSearchSection";
 import { mapStoreLocatorShowroomToBookStoreVisit } from "@/features/products/utils/bookStoreVisitStores";
@@ -46,6 +47,12 @@ const BookStoreVisitPageContent = ({
   isShowroomsLoading = false,
 }: BookStoreVisitPageContentProps) => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { items, totalPrice } = useCart();
+  const cartEnquiry = searchParams.get("enquiry") === "cart";
+  const cartInterest = cartEnquiry && items.length > 0
+    ? `Interested in: ${items.map((item) => `${item.product.name} × ${item.quantity}`).join(", ")}. Bag total: ₹${totalPrice.toLocaleString("en-IN")}.`
+    : undefined;
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedState, setSelectedState] = useState<string | null>(null);
   const [pincodeInputCommitted, setPincodeInputCommitted] = useState(false);
@@ -183,6 +190,7 @@ const BookStoreVisitPageContent = ({
         storeLocatorPincodeFieldError={pincodeError}
         listCopy={page?.listCopy}
         nearbyStores={nearbyStores}
+        initialRequestDetails={cartInterest}
       />
     </>
   );
