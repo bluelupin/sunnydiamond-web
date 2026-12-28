@@ -132,10 +132,11 @@ const ProductImage = ({
       alt={alt}
       width={PLP_CARD_IMAGE_WIDTH}
       height={PLP_CARD_IMAGE_WIDTH}
-      className={cn("size-full object-contain", imageClassName)}
+      className={cn("size-full object-contain mix-blend-multiply", imageClassName)}
       sizes="(max-width: 768px) 50vw, 33vw"
       priority={priority}
       quality={PLP_CARD_IMAGE_QUALITY}
+      blendWhiteBackground
     />
   </div>
 );

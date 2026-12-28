@@ -13,6 +13,7 @@ interface OptimizedImageProps {
   sizes?: string;
   /** Passed to next/image; AVIF/WebP static pairs use native <picture> instead */
   quality?: number;
+  blendWhiteBackground?: boolean;
 }
 
 const getAvifWebpPair = (src: string) => {
@@ -34,9 +35,15 @@ const OptimizedImage = ({
   priority = false,
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   quality = 90,
+  blendWhiteBackground = false,
 }: OptimizedImageProps) => {
   const imageSrc = getImageSrc(src);
-  const imageClassName = cn(className ? "object-cover" : "size-full object-cover", className);
+  const imageClassName = cn(
+    className ? "object-cover" : "size-full object-cover",
+    blendWhiteBackground && "mix-blend-multiply",
+    className,
+  );
+  const imageStyle = blendWhiteBackground ? { mixBlendMode: "multiply" as const } : undefined;
 
   if (imageSrc) {
     const modernPair = getAvifWebpPair(imageSrc);
@@ -57,6 +64,7 @@ const OptimizedImage = ({
             fetchPriority={priority ? "high" : undefined}
             sizes={sizes}
             className={imageClassName}
+            style={imageStyle}
           />
         </picture>
       );
@@ -75,6 +83,7 @@ const OptimizedImage = ({
         fetchPriority={priority ? "high" : undefined}
         sizes={sizes}
         className={imageClassName}
+        style={imageStyle}
       />
     );
   }
