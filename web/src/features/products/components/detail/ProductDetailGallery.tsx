@@ -18,10 +18,10 @@ type ProductDetailGalleryProps = {
 };
 
 const heroGalleryFrameClass =
-  "relative flex w-full overflow-hidden bg-gray300 md:h-520 lg:h-680";
+  "relative flex w-full overflow-hidden bg-transparent md:h-520 lg:h-680";
 
 const thumbGalleryFrameClass =
-  "relative flex w-full overflow-hidden bg-gray300 md:h-380 lg:h-[464px] sm:w-1/2";
+  "relative flex w-full overflow-hidden bg-transparent md:h-380 lg:h-[464px] sm:w-1/2";
 
 const ProductDetailGallery = ({ product, galleryRef }: ProductDetailGalleryProps) => {
   const [activeSlide, setActiveSlide] = useState(0);
@@ -60,7 +60,7 @@ const ProductDetailGallery = ({ product, galleryRef }: ProductDetailGalleryProps
         {...swipeProps}
       >
         <div className="grid h-full min-h-0 [&>*]:col-start-1 [&>*]:row-start-1">
-          <div className="relative h-full min-h-0 w-full overflow-hidden bg-gray300">
+          <div className="relative h-full min-h-0 w-full overflow-hidden bg-transparent">
             <div
               className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
               style={{

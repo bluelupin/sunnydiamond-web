@@ -41,7 +41,7 @@ export const getProductDetailCarouselImages = (product: Product): Product["image
 };
 
 const lifestyleGalleryFrameClass =
-  "relative flex w-full overflow-hidden bg-gray300 md:h-520 lg:h-680";
+  "relative flex w-full overflow-hidden bg-transparent md:h-520 lg:h-680";
 
 /** Desktop lifestyle column — one or more images, each in its own frame. */
 export function getProductDetailLifestyleImages(product: Product): Product["image"][] {

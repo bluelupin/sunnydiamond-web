@@ -308,7 +308,7 @@ const JewelleryProductCard = ({
   return (
     <article
       className={cn(
-        "group relative grid h-[227px] min-w-0 w-full grid-cols-1 grid-rows-1 overflow-hidden bg-gray200",
+        "group relative grid h-[227px] min-w-0 w-full grid-cols-1 grid-rows-1 overflow-hidden bg-transparent",
         "lg:h-[496px] md:h-[450px]",
       )}
       onPointerEnter={hoverInteractionEnabled ? handlePointerEnter : undefined}
